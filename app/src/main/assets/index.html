@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101318"><title>VORK Gamepad</title>
+<style>
+:root{--bg:#101318;--gold:#d7ad55;--line:#465363;--txt:#f4f6f8;--muted:#aab4c0}
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2b3746,#101318 68%);color:var(--txt);font:14px system-ui;overflow:hidden}
+header{height:40px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff20}.brand{font-weight:900;letter-spacing:2px}.brand b{color:var(--gold)}#status{font-size:10px;color:var(--muted)}
+main{height:calc(100dvh - 40px);padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.row{display:flex;justify-content:space-between;gap:8px}.group{display:flex;gap:7px}
+button{color:white;background:linear-gradient(#354252,#202833);border:1px solid #596879;border-radius:11px;min-width:54px;min-height:38px;padding:7px 10px;font-weight:850;box-shadow:0 3px 0 #080b0f}
+button.active,button:active{background:var(--gold);color:#171717;transform:translateY(2px);box-shadow:0 1px #080b0f}
+.shoulder{min-width:60px}.play{flex:1;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:7px}
+.stick{position:relative;width:min(27vw,23vh);height:min(27vw,23vh);min-width:105px;min-height:105px;flex-shrink:0}.base{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#34404f,#151b23);border:2px solid #536173;box-shadow:inset 0 8px 20px #0009}.knob{position:absolute;width:43%;height:43%;left:28.5%;top:28.5%;border-radius:50%;background:linear-gradient(145deg,#788596,#303b49);border:2px solid #aab4c0;box-shadow:0 4px 9px #0009;pointer-events:none}.hint{position:absolute;bottom:-16px;width:100%;text-align:center;color:var(--muted);font-size:9px;letter-spacing:1px}
+.center{text-align:center;color:var(--muted);font-size:10px;max-width:130px;line-height:1.5}.center strong{display:block;color:var(--gold);font-size:17px;letter-spacing:3px}
+.dpad,.face{position:relative;width:min(29vw,24vh);height:min(29vw,24vh);min-width:110px;min-height:110px;flex-shrink:0}
+.dpad button,.face button{position:absolute;width:34%;height:34%;min-width:0;min-height:0;padding:0;border-radius:10px;font-size:19px}
+.up{left:33%;top:0}.down{left:33%;bottom:0}.left{left:0;top:33%}.right{right:0;top:33%}
+.face button{border-radius:50%;font-size:20px}.y{top:0;left:33%;background:linear-gradient(#c99c39,#79571d)}.b{right:0;top:33%;background:linear-gradient(#c74b4b,#782929)}.a{bottom:0;left:33%;background:linear-gradient(#3d9d6a,#20583e)}.x{left:0;top:33%;background:linear-gradient(#397fd1,#214b7d)}
+.bottom{display:flex;justify-content:center;gap:9px}.bottom button{min-width:72px;min-height:30px;font-size:10px}
+@media(max-height:390px){header{height:32px}main{height:calc(100dvh - 32px);padding:5px 9px}.stick,.dpad,.face{min-width:94px;min-height:94px}.bottom button{min-height:26px}}
+</style></head><body>
+<header><div class="brand">VORK <b>GAMEPAD</b></div><div id="status">NOT CONNECTED</div></header>
+<main>
+ <div class="row"><div class="group"><button data="LB">LB</button><button data="LT">LT</button></div><div class="group"><button data="RT">RT</button><button data="RB">RB</button></div></div>
+ <div class="row" style="justify-content:center"><button data="VIEW">VIEW</button><button data="XBOX">XBOX</button><button data="MENU">MENU</button></div>
+ <section class="play">
+  <div class="stick" id="ls"><div class="base"></div><div class="knob"></div><div class="hint">LEFT STICK</div></div>
+  <div class="center"><strong>VORK × X</strong>1 DISCOVERABLE · pair from Fire TV<br>2 CONNECT</div>
+  <div class="stick" id="rs"><div class="base"></div><div class="knob"></div><div class="hint">RIGHT STICK</div></div>
+ </section>
+ <div class="row" style="align-items:center">
+  <div class="dpad"><button class="up" data="UP">▲</button><button class="down" data="DOWN">▼</button><button class="left" data="LEFT">◀</button><button class="right" data="RIGHT">▶</button></div>
+  <div class="face"><button class="y" data="Y">Y</button><button class="b" data="B">B</button><button class="a" data="A">A</button><button class="x" data="X">X</button></div>
+ </div>
+ <div class="bottom"><button onclick="window.bridge&&bridge.discover()">DISCOVERABLE</button><button onclick="window.bridge&&bridge.scan()">CONNECT</button><button onclick="window.bridge&&bridge.disconnect()">DISCONNECT</button><button onclick="releaseAll()">RELEASE ALL</button></div>
+</main>
+<script>
+const ids={A:0,B:1,X:3,Y:4,LB:6,RB:7,VIEW:10,MENU:11,XBOX:12,LS:13,RS:14};
+const ax=v=>{v=Math.max(-1,Math.min(1,v));return Math.abs(v)<.08?0:Math.round(v*127)};
+let held=new Set(), axes={lx:0,ly:0,rx:0,ry:0}, tick=null;
+let dirty=false;
+function update(){if(!dirty){dirty=true;requestAnimationFrame(send)}}
+function send(){dirty=false;let mask=0;held.forEach(k=>{if(ids[k]!==undefined)mask|=(1<<ids[k])});
+ let hat=8;if(held.has('UP'))hat=held.has('LEFT')?7:held.has('RIGHT')?1:0;else if(held.has('DOWN'))hat=held.has('LEFT')?5:held.has('RIGHT')?3:4;else if(held.has('LEFT'))hat=6;else if(held.has('RIGHT'))hat=2;
+ if(window.bridge)bridge.report(mask,hat,axes.lx,axes.ly,axes.rx,axes.ry,held.has('LT')?255:0,held.has('RT')?255:0);
+}
+document.querySelectorAll('[data]').forEach(b=>{let k=b.getAttribute('data');const on=e=>{e.preventDefault();held.add(k);b.classList.add('active');update()},off=e=>{e.preventDefault();held.delete(k);b.classList.remove('active');update()};b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(v=>b.addEventListener(v,off))});
+function stick(el,keyX,keyY){let knob=el.querySelector('.knob'),pid=null;function move(e){let r=el.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=r.width*.28,d=Math.hypot(dx,dy);if(d>m){dx*=m/d;dy*=m/d}knob.style.transform=`translate(${dx}px,${dy}px)`;axes[keyX]=ax(dx/m);axes[keyY]=ax(dy/m);update()}
+el.addEventListener('pointerdown',e=>{pid=e.pointerId;el.setPointerCapture(pid);move(e)});el.addEventListener('pointermove',e=>{if(pid===e.pointerId)move(e)});function up(){pid=null;knob.style.transform='';axes[keyX]=axes[keyY]=0;update()}el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+stick(document.getElementById('ls'),'lx','ly');stick(document.getElementById('rs'),'rx','ry');
+function releaseAll(){held.clear();document.querySelectorAll('.active').forEach(x=>x.classList.remove('active'));axes={lx:0,ly:0,rx:0,ry:0};update()}
+document.addEventListener('contextmenu',e=>e.preventDefault());
+function setStatus(s){document.getElementById('status').textContent=s}
+</script></body></html>
