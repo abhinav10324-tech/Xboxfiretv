@@ -210,7 +210,7 @@ public class MainActivity extends Activity {
                     "VORK Gamepad",
                     "VORK Virtual Xbox-style Gamepad",
                     "VORK",
-                    (byte)0x00,
+                    BluetoothHidDevice.SUBCLASS2_GAMEPAD,
                     descriptor
                 );
 
