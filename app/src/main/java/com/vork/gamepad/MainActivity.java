@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
   }
   void register(){
     try{
-      BluetoothHidDeviceAppSdpSettings sdp=new BluetoothHidDeviceAppSdpSettings("VORK Gamepad","VORK Virtual Xbox-style Gamepad","VORK",BluetoothHidDevice.SUBCLASS1_JOYSTICK,descriptor);
+      BluetoothHidDeviceAppSdpSettings sdp=new BluetoothHidDeviceAppSdpSettings("VORK Gamepad","VORK Virtual Xbox-style Gamepad","VORK",0x00,descriptor);
       hid.registerApp(sdp,null,null,getMainExecutor(),new BluetoothHidDevice.Callback(){
         @Override public void onAppStatusChanged(BluetoothDevice d,boolean plugged){registered=plugged;say(plugged?"Gamepad ready · Pair from Fire TV":"Gamepad not registered");}
         @Override public void onConnectionStateChanged(BluetoothDevice d,int state){if(state==BluetoothProfile.STATE_CONNECTED){host=d;say("Connected to "+d.getName());}else if(state==BluetoothProfile.STATE_DISCONNECTED){host=null;say("Disconnected · Pair from Fire TV");}}
