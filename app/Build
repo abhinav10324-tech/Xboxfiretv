@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.vork.gamepad'
+    compileSdk 35
+    defaultConfig { applicationId 'com.vork.gamepad'; minSdk 28; targetSdk 32; versionCode 1; versionName '1.0' }
+}
